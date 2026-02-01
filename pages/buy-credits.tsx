@@ -21,6 +21,7 @@ export default function Pricing() {
       <Header
         photo={session?.user?.image || undefined}
         email={session?.user?.email || undefined}
+        credits={data?.remainingGenerations}
       />
       <main className="flex flex-1 w-full flex-col items-center justify-center text-center px-4 mt-12 sm:mb-0 mb-8">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
