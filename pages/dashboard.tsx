@@ -8,9 +8,12 @@ import { Room } from "@prisma/client";
 import { RoomGeneration } from "../components/RoomGenerator";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./api/auth/[...nextauth]";
+import useSWR from "swr";
 
 export default function Dashboard({ rooms }: { rooms: Room[] }) {
   const { data: session } = useSession();
+  const fetcher = (url: string) => fetch(url).then((res) => res.json());
+  const { data } = useSWR("/api/remaining", fetcher);
 
   return (
     <div className="flex max-w-6xl mx-auto flex-col items-center justify-center py-2 min-h-screen">
@@ -20,6 +23,7 @@ export default function Dashboard({ rooms }: { rooms: Room[] }) {
       <Header
         photo={session?.user?.image || undefined}
         email={session?.user?.email || undefined}
+        credits={data?.remainingGenerations}
       />
       <main className="flex flex-1 w-full flex-col items-center justify-center text-center px-4 mt-12 sm:mb-0 mb-8">
         <h1 className="mx-auto max-w-4xl font-display text-4xl font-bold tracking-normal text-slate-100 sm:text-6xl mb-5">
