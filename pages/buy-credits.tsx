@@ -1,12 +1,13 @@
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import Script from "next/script";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import Head from "next/head";
 import useSWR from "swr";
+import Image from "next/image";
 
 export default function Pricing() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
   const fetcher = (url: string) => fetch(url).then((res) => res.json());
   const { data } = useSWR("/api/remaining", fetcher);
@@ -30,17 +31,27 @@ export default function Pricing() {
             </p>
           </div>
         </div>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-500 mb-10">
-          You currently have{" "}
-          <span className="font-semibold text-gray-400">
-            {data?.remainingGenerations}{" "}
-            {data?.remainingGenerations > 1 ? "credits" : "credit"}
-          </span>
-          . Purchase more below.
-        </p>
+        {status === "authenticated" && data ? (
+          <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-500 mb-10">
+            You currently have{" "}
+            <span className="font-semibold text-gray-400">
+              {data.remainingGenerations}{" "}
+              {data.remainingGenerations > 1 ? "credits" : "credit"}
+            </span>
+            . Purchase more below.
+          </p>
+        ) : (
+          <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-500 mb-10">
+            Sign in to purchase credits and start generating your dream rooms.
+          </p>
+        )}
       </main>
       <div className="w-full">
-        {session?.user?.email && (
+        {status === "loading" ? (
+          <div className="flex justify-center items-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+          </div>
+        ) : session?.user?.email ? (
           // @ts-ignore
           <stripe-pricing-table
             pricing-table-id="prctbl_1MobnNK4W9ejG97elHjeFCEq"
@@ -48,6 +59,32 @@ export default function Pricing() {
             client-reference-id={session.user.email}
             customer-email={session.user.email}
           />
+        ) : (
+          <div className="flex flex-col items-center justify-center py-12 px-4">
+            <div className="bg-gray-800/50 border border-gray-700 rounded-2xl p-8 max-w-md text-center">
+              <h3 className="text-xl font-semibold text-white mb-4">
+                Sign in to view pricing
+              </h3>
+              <p className="text-gray-400 mb-6">
+                Create a free account to see our credit packages and start redesigning your rooms today.
+              </p>
+              <button
+                onClick={() => signIn("google")}
+                className="bg-white text-black font-semibold py-3 px-6 rounded-2xl flex items-center space-x-2 mx-auto hover:bg-gray-100 transition"
+              >
+                <Image
+                  src="/google.png"
+                  width={20}
+                  height={20}
+                  alt="google's logo"
+                />
+                <span>Sign in with Google</span>
+              </button>
+              <p className="text-gray-500 text-sm mt-4">
+                New users get 3 free generations to try RoomGPT!
+              </p>
+            </div>
+          </div>
         )}
       </div>
       <div className="mt-10 text-center">
@@ -67,9 +104,9 @@ export default function Pricing() {
             aria-hidden="true"
           >
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-              clip-rule="evenodd"
+              clipRule="evenodd"
             />
           </svg>
           Save your generated rooms
@@ -83,9 +120,9 @@ export default function Pricing() {
             aria-hidden="true"
           >
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-              clip-rule="evenodd"
+              clipRule="evenodd"
             />
           </svg>
           Get more room styles and room types
@@ -99,9 +136,9 @@ export default function Pricing() {
             aria-hidden="true"
           >
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-              clip-rule="evenodd"
+              clipRule="evenodd"
             />
           </svg>
           Premium support by email
@@ -115,9 +152,9 @@ export default function Pricing() {
             aria-hidden="true"
           >
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-              clip-rule="evenodd"
+              clipRule="evenodd"
             />
           </svg>
           Ability to request features
@@ -130,9 +167,9 @@ export default function Pricing() {
             aria-hidden="true"
           >
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-              clip-rule="evenodd"
+              clipRule="evenodd"
             />
           </svg>
           Commercial usage of photos
@@ -145,9 +182,9 @@ export default function Pricing() {
             aria-hidden="true"
           >
             <path
-              fill-rule="evenodd"
+              fillRule="evenodd"
               d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-              clip-rule="evenodd"
+              clipRule="evenodd"
             />
           </svg>
           Early access to new features
