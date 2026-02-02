@@ -6,7 +6,7 @@ import Head from "next/head";
 import useSWR from "swr";
 
 export default function Pricing() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
 
   const fetcher = (url: string) => fetch(url).then((res) => res.json());
   const { data } = useSWR("/api/remaining", fetcher);
@@ -21,6 +21,8 @@ export default function Pricing() {
       <Header
         photo={session?.user?.image || undefined}
         email={session?.user?.email || undefined}
+        credits={data?.remainingGenerations}
+        creditsLoading={!data && status === "authenticated"}
       />
       <main className="flex flex-1 w-full flex-col items-center justify-center text-center px-4 mt-12 sm:mb-0 mb-8">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
