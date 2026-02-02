@@ -1,12 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import CreditBadge from "./CreditBadge";
 
 export default function Header({
   photo,
   email,
+  credits,
+  creditsLoading,
 }: {
   photo?: string;
   email?: string;
+  credits?: number;
+  creditsLoading?: boolean;
 }) {
   return (
     <header className="flex flex-col xs:flex-row justify-between items-center w-full mt-3 border-b pb-7 sm:px-4 px-2 border-gray-500 gap-2">
@@ -30,14 +35,17 @@ export default function Header({
           >
             <div>Dashboard</div>
           </Link>
+          
+          {/* Credit Badge - Always visible when logged in */}
+          <div className="border-r border-gray-300 pr-4">
+            <CreditBadge credits={credits} loading={creditsLoading} />
+          </div>
+          
           <Link
             href="/buy-credits"
             className="border-r border-gray-300 pr-4 flex space-x-2 hover:text-blue-400 transition"
           >
             <div>Buy Credits</div>
-            <div className="text-blue-500 bg-blue-200 rounded-full px-2 text-xs flex justify-center items-center font-bold">
-              New
-            </div>
           </Link>
           {photo ? (
             <Image
