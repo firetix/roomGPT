@@ -1,9 +1,10 @@
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import Script from "next/script";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import Head from "next/head";
 import useSWR from "swr";
+import Image from "next/image";
 
 export default function Pricing() {
   const { data: session } = useSession();
@@ -30,17 +31,23 @@ export default function Pricing() {
             </p>
           </div>
         </div>
-        <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-500 mb-10">
-          You currently have{" "}
-          <span className="font-semibold text-gray-400">
-            {data?.remainingGenerations}{" "}
-            {data?.remainingGenerations > 1 ? "credits" : "credit"}
-          </span>
-          . Purchase more below.
-        </p>
+        {session?.user?.email ? (
+          <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-500 mb-10">
+            You currently have{" "}
+            <span className="font-semibold text-gray-400">
+              {data?.remainingGenerations ?? "..."}{" "}
+              {data?.remainingGenerations === 1 ? "credit" : "credits"}
+            </span>
+            . Purchase more below.
+          </p>
+        ) : (
+          <p className="mx-auto mt-6 max-w-2xl text-center text-lg leading-8 text-gray-500 mb-10">
+            Sign in to see your credit balance and purchase more credits.
+          </p>
+        )}
       </main>
       <div className="w-full">
-        {session?.user?.email && (
+        {session?.user?.email ? (
           // @ts-ignore
           <stripe-pricing-table
             pricing-table-id="prctbl_1MobnNK4W9ejG97elHjeFCEq"
@@ -48,6 +55,30 @@ export default function Pricing() {
             client-reference-id={session.user.email}
             customer-email={session.user.email}
           />
+        ) : (
+          <div className="flex flex-col items-center justify-center py-12 px-4">
+            <div className="bg-gray-800/50 border border-gray-700 rounded-2xl p-8 max-w-md text-center">
+              <h3 className="text-xl font-semibold text-white mb-3">
+                Sign in to view pricing
+              </h3>
+              <p className="text-gray-400 mb-6">
+                Create a free account to see our pricing options and purchase credits.
+                You'll also get 3 free generations to try RoomGPT!
+              </p>
+              <button
+                onClick={() => signIn("google")}
+                className="bg-white text-black font-semibold py-3 px-6 rounded-2xl flex items-center space-x-2 mx-auto hover:bg-gray-100 transition"
+              >
+                <Image
+                  src="/google.png"
+                  width={20}
+                  height={20}
+                  alt="Google logo"
+                />
+                <span>Sign in with Google</span>
+              </button>
+            </div>
+          </div>
         )}
       </div>
       <div className="mt-10 text-center">
